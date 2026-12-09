@@ -1,0 +1,38 @@
+{{ define "main" }}
+    <header class="photo-gallery-header">
+        <h1>{{ .Title }}</h1>
+    </header>
+
+    {{- $photos := slice -}}
+    {{- range .Params.photos -}}
+        {{- $date := time.AsTime .date -}}
+        {{- $photos = $photos | append (dict "photo" . "date" $date "timestamp" $date.Unix) -}}
+    {{- end -}}
+
+    <div class="photo-gallery">
+        {{- range sort $photos "timestamp" "desc" }}
+            {{- $entry := . -}}
+            {{- $photo := .photo -}}
+            {{- with $.Resources.Get $photo.file }}
+                {{- $large := .Filter images.AutoOrient (images.Process "fit 2048x2048 webp q86") -}}
+                {{- $preview := $large.Fit "1080x1080 webp q83" -}}
+                <figure class="photo-gallery__card">
+                    <a class="photo-gallery__image" href="{{ $large.RelPermalink }}" target="_blank" rel="noopener">
+                        <img src="{{ $preview.RelPermalink }}" width="{{ $preview.Width }}" height="{{ $preview.Height }}"
+                            alt="{{ default "查看大图" (or $photo.alt $photo.caption) }}" loading="lazy" decoding="async">
+                    </a>
+                    <figcaption class="photo-gallery__details">
+                        <time datetime="{{ $entry.date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $entry.date.Format "2006-01-02 15:04" }}</time>
+                        {{- with $photo.caption }}
+                            <p>{{ . }}</p>
+                        {{- end }}
+                    </figcaption>
+                </figure>
+            {{- else }}
+                {{- errorf "图廊图片 %q 在 %s 中找不到" $photo.file $.Path }}
+            {{- end }}
+        {{- end }}
+    </div>
+
+    {{ partialCached "footer/footer" . }}
+{{ end }}
