@@ -22,7 +22,11 @@
                             alt="{{ default "查看大图" (or $photo.alt $photo.caption) }}" loading="lazy" decoding="async">
                     </a>
                     <figcaption class="photo-gallery__details">
-                        <time datetime="{{ $entry.date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $entry.date.Format "2006-01-02 15:04" }}</time>
+                        {{- if eq (len $photo.date) 10 }}
+                            <time datetime="{{ $photo.date }}">{{ $photo.date }}</time>
+                        {{- else }}
+                            <time datetime="{{ $entry.date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $entry.date.Format "2006-01-02 15:04" }}</time>
+                        {{- end }}
                         {{- with $photo.caption }}
                             <p>{{ . }}</p>
                         {{- end }}
